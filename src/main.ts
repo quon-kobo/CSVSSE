@@ -10,6 +10,7 @@ import { IN_TAURI, byteLength, fastByteLength, readFile, writeFile } from "./ipc
 import { showAbout, showSettings } from "./about";
 import { L, onLangChange, resolveLang, setLang, type LangPref } from "./i18n";
 import { alertMsg, ask, hideBusy, isModalOpen, showBusy, showMenu, yieldToPaint, type MenuItem } from "./ui";
+import { openPrintDialog } from "./print";
 import { autoCheck, setupUpdater } from "./update";
 
 const APP = "CSVSSE";
@@ -283,23 +284,26 @@ async function save(saveAs: boolean): Promise<boolean> {
     return false;
   }
   let path = state.path;
+  let delimiter = state.delimiter;
+  let encoding = state.encoding;
   if (!path || saveAs) {
     const p = await saveDialog({ defaultPath: state.path ?? L().newFileName, filters: fileFilters() });
     if (!p) return false;
     path = p;
     const ext = path.split(".").pop()?.toLowerCase();
-    if (ext === "tsv" && state.delimiter !== "\t") state.delimiter = "\t";
-    else if (ext === "csv" && state.delimiter === "\t") state.delimiter = ",";
+    if (ext === "tsv" && delimiter !== "\t") delimiter = "\t";
+    else if (ext === "csv" && delimiter === "\t") delimiter = ",";
   }
   const t = L();
   showBusy(t.saving);
   await yieldToPaint();
+  let retrySaveAs = false;
   try {
-    const text = serializeCsv(doc.rows, doc.colCount, state.delimiter, state.newline, state.trailingNewline);
-    let res = await writeFile(path, text, state.encoding, false);
+    const text = serializeCsv(doc.rows, doc.colCount, delimiter, state.newline, state.trailingNewline);
+    let res = await writeFile(path, text, encoding, false);
     if (res.unmappable) {
       hideBusy();
-      const v = await ask(t.unmappable(encLabel(state.encoding), res.unmappable.join("　")), [
+      const v = await ask(t.unmappable(encLabel(encoding), res.unmappable.join("　")), [
         { label: t.saveAsUtf8, value: "utf8", primary: true },
         { label: t.saveReplacing, value: "force" },
         { label: t.cancel, value: "cancel" },
@@ -307,11 +311,13 @@ async function save(saveAs: boolean): Promise<boolean> {
       if (v === "cancel") return false;
       showBusy(t.saving);
       if (v === "utf8") {
-        state.encoding = "UTF-8 BOM";
-        res = await writeFile(path, text, state.encoding, false);
-      } else res = await writeFile(path, text, state.encoding, true);
+        encoding = "UTF-8 BOM";
+        res = await writeFile(path, text, encoding, false);
+      } else res = await writeFile(path, text, encoding, true);
     }
     state.path = path;
+    state.delimiter = delimiter;
+    state.encoding = encoding;
     state.metaDirty = false;
     doc.markSaved(); // 変更セルの色付けもここで消える
     grid.render();
@@ -321,13 +327,37 @@ async function save(saveAs: boolean): Promise<boolean> {
     return true;
   } catch (e) {
     hideBusy();
-    await alertMsg(String(e));
-    return false;
+    const v = await ask(t.saveFailedPrompt(String(e)), [
+      { label: t.saveAsAction, value: "saveAs", primary: true },
+      { label: t.cancel, value: "cancel" },
+    ]);
+    if (v === "saveAs") retrySaveAs = true;
+    else return false;
   } finally {
     hideBusy();
-    grid.focus();
+    if (!retrySaveAs) grid.focus();
   }
+  return save(true);
 }
+
+function showSaveMenu() {
+  const t = L();
+  const saveBtn = document.querySelector<HTMLElement>('[data-cmd="save"]') ?? $("btn-save-menu");
+  const r = saveBtn.getBoundingClientRect();
+  showMenu(
+    [
+      { label: t.menuSave, shortcut: "Ctrl+S", action: () => void save(false) },
+      { label: t.menuSaveAs, shortcut: "Ctrl+Shift+S", action: () => void save(true) },
+    ],
+    r.left,
+    r.bottom + 2,
+    { restoreFocus: grid.editor },
+  );
+}
+
+const saveMenuBtn = $("btn-save-menu");
+saveMenuBtn.addEventListener("mousedown", (e) => e.preventDefault());
+saveMenuBtn.addEventListener("click", () => showSaveMenu());
 
 // ------------------------------------------------------------------ recent files
 // 一覧は設定ファイルの "recent" に入れる。ウィンドウが複数あっても食い違わないよう、毎回読み直す。
@@ -756,10 +786,18 @@ function toggleFreeze() {
   grid.focus();
 }
 
+async function cmdPrint() {
+  const title = state.path ? baseName(state.path) : L().untitled;
+  await openPrintDialog({ doc, grid, title });
+  grid.focus();
+}
+
 const commands: Record<string, () => void> = {
   new: () => void cmdNew(),
   open: () => void cmdOpen(),
   save: () => void save(false),
+  saveAs: () => void save(true),
+  print: () => void cmdPrint(),
   undo: () => grid.undo(),
   redo: () => grid.redo(),
   find: () => openFind(false),
@@ -830,10 +868,11 @@ window.addEventListener(
     else if (e.key === "F3") findNext(e.shiftKey ? -1 : 1);
     else if (e.key === "F12") toggleFreeze();
     else if (e.key === "F1") void showAbout();
+    else if (ctrl && !e.altKey && !e.shiftKey && k === "p") void cmdPrint();
     else if (ctrl && e.key === ",") void openSettings();
     else if (ctrl && !e.altKey && !e.shiftKey && (e.key === "0" || e.code === "Numpad0")) grid.setZoom(1);
     // Swallow browser shortcuts that make no sense in a desktop app.
-    else if (e.key === "F5" || (ctrl && (k === "r" || k === "p" || k === "g" || k === "u" || k === "j"))) {
+    else if (e.key === "F5" || (ctrl && (k === "r" || k === "g" || k === "u" || k === "j"))) {
       /* ignore */
     } else handled = false;
     if (handled) {

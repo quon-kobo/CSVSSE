@@ -19,6 +19,8 @@ use tauri::{
 #[cfg(windows)]
 mod assoc;
 #[cfg(windows)]
+mod print;
+#[cfg(windows)]
 mod update;
 
 /// Settings live next to the exe so the app stays portable (see `locate_settings`).
@@ -355,8 +357,8 @@ async fn write_file(request: Request<'_>) -> Result<Value, String> {
         format!(
             "{}\n{e}",
             tr(
-                "保存できませんでした。ファイルが他のアプリ（Excel など）で開かれていないか確認してください。",
-                "Could not save. Check that the file is not open in another app (such as Excel)."
+                "保存できませんでした。ファイルが読み取り専用、他のアプリ（Excel など）で開かれている、または書き込み権限がない可能性があります。",
+                "Could not save the file. It may be read-only, open in another app (such as Excel), or in a folder without write permission."
             )
         )
     })?;
@@ -366,6 +368,14 @@ async fn write_file(request: Request<'_>) -> Result<Value, String> {
 /// Writes to a temp file next to the target, then swaps it in, so a failed save
 /// never leaves a half-written CSV behind.
 fn write_atomic(path: &Path, prefix: &[u8], data: &[u8]) -> io::Result<()> {
+    if let Ok(meta) = fs::metadata(path) {
+        if meta.permissions().readonly() {
+            return Err(io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                tr("ファイルが読み取り専用です", "The file is read-only"),
+            ));
+        }
+    }
     let name = path
         .file_name()
         .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, tr("ファイル名がありません", "No file name")))?;
@@ -499,6 +509,36 @@ async fn install_update(app: tauri::AppHandle, window: WebviewWindow, file: Opti
     }
 }
 
+#[tauri::command]
+fn list_printers() -> Value {
+    #[cfg(windows)]
+    return print::list_printers();
+    #[cfg(not(windows))]
+    json!({ "printers": [], "default": null })
+}
+
+#[tauri::command]
+async fn print_direct(window: WebviewWindow, opts: Value) -> Result<(), String> {
+    #[cfg(windows)]
+    return print::print_direct(window, opts).await;
+    #[cfg(not(windows))]
+    {
+        let _ = (window, opts);
+        Err(tr("Windows 専用の機能です", "Windows only").into())
+    }
+}
+
+#[tauri::command]
+async fn print_to_pdf(window: WebviewWindow, path: String, opts: Value) -> Result<(), String> {
+    #[cfg(windows)]
+    return print::print_to_pdf(window, path, opts).await;
+    #[cfg(not(windows))]
+    {
+        let _ = (window, path, opts);
+        Err(tr("Windows 専用の機能です", "Windows only").into())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -581,6 +621,35 @@ mod tests {
         assert_eq!(h["path"], "C:\\a.csv");
         assert_eq!(p, b"xyz");
     }
+
+    #[test]
+    fn write_atomic_respects_readonly_and_overwrites_writable() {
+        let dir = std::env::temp_dir().join(format!("csvsse-test-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("sample.csv");
+        let tmp_path = dir.join("sample.csv.csvsse-tmp");
+
+        // 新規作成・上書きが成功すること
+        write_atomic(&path, UTF8_BOM, b"a,b\r\n1,2\r\n").unwrap();
+        assert_eq!(fs::read(&path).unwrap(), [UTF8_BOM, b"a,b\r\n1,2\r\n"].concat());
+        assert!(!tmp_path.exists());
+
+        // 読み取り専用にすると PermissionDenied になり、元データと一時ファイルが保たれること
+        let mut perms = fs::metadata(&path).unwrap().permissions();
+        perms.set_readonly(true);
+        fs::set_permissions(&path, perms).unwrap();
+
+        let err = write_atomic(&path, b"", b"changed").unwrap_err();
+        assert_eq!(err.kind(), io::ErrorKind::PermissionDenied);
+        assert_eq!(fs::read(&path).unwrap(), [UTF8_BOM, b"a,b\r\n1,2\r\n"].concat());
+        assert!(!tmp_path.exists());
+
+        // 後片付け（Windows では読み取り専用を解除してから削除）
+        let mut perms = fs::metadata(&path).unwrap().permissions();
+        perms.set_readonly(false);
+        fs::set_permissions(&path, perms).unwrap();
+        fs::remove_dir_all(&dir).unwrap();
+    }
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -618,6 +687,9 @@ pub fn run() {
             os_language,
             set_language,
             byte_length,
+            list_printers,
+            print_direct,
+            print_to_pdf,
             check_update,
             download_update,
             install_update

@@ -787,3 +787,335 @@ svg {
     transform: rotate(360deg);
   }
 }
+
+/* ---------------------------------------------------------------- print */
+
+.print-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 180;
+  display: grid;
+  grid-template-columns: 336px 1fr;
+  background: var(--app-bg);
+  color: var(--text);
+}
+.print-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+}
+.print-side-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.print-side-title {
+  font-size: 16px;
+  font-weight: 600;
+  flex: 1;
+}
+.print-run-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 38px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.print-hint {
+  margin: -4px 0 0;
+  font-size: 11.5px;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+.print-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.print-field + .print-field {
+  margin-top: 8px;
+}
+.print-subrow {
+  margin-top: 8px;
+}
+.print-subrow[hidden] {
+  display: none;
+}
+.print-input {
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  font: 13px var(--font);
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.print-input:focus {
+  border-color: var(--accent);
+}
+.print-input:disabled,
+.set-select:disabled {
+  opacity: 0.5;
+}
+.print-status {
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.print-status:empty {
+  display: none;
+}
+.print-sys-link {
+  align-self: flex-start;
+  padding: 2px 4px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.print-sys-link:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+.print-paper.grayscale,
+#print-root.grayscale {
+  filter: grayscale(1);
+}
+.print-warn {
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  background: var(--changed-fill);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.print-warn[hidden] {
+  display: none;
+}
+
+.print-preview-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: color-mix(in srgb, var(--app-bg) 82%, #000);
+}
+.print-stage {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 24px;
+}
+.print-paper-wrap {
+  flex: none;
+  position: relative;
+}
+.print-paper {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: top left;
+  background: #ffffff;
+  color: #111111;
+  color-scheme: light;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22), 0 1px 4px rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.print-paper-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  font-family: "Segoe UI", "Yu Gothic UI", "Meiryo UI", sans-serif;
+  color: #111111;
+}
+.print-paper-footer {
+  flex: none;
+  height: 22px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font-size: 8.5pt;
+  color: #555555;
+  font-family: "Segoe UI", "Yu Gothic UI", "Meiryo UI", sans-serif;
+}
+.print-preview-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-2);
+}
+.print-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.print-page-label {
+  min-width: 96px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.print-bar-note {
+  flex: 1;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.print-measure {
+  position: fixed;
+  left: -99999px;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+  background: #ffffff;
+  color: #111111;
+  font-family: "Segoe UI", "Yu Gothic UI", "Meiryo UI", sans-serif;
+}
+
+@media (max-width: 780px) {
+  .print-screen {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .print-side {
+    max-height: 45vh;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+.print-doc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #bbbbbb;
+  font-size: 9pt;
+  color: #444444;
+}
+.print-doc-title {
+  font-weight: 600;
+  color: #111111;
+  font-size: 10.5pt;
+}
+.print-table {
+  border-collapse: collapse;
+  font-size: calc(9.5pt * var(--print-scale, 1));
+  line-height: 1.35;
+  color: #111111;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.print-table.fit-width {
+  table-layout: fixed;
+  width: 100%;
+}
+.print-table.actual-size {
+  table-layout: fixed;
+  width: max-content;
+}
+.print-table thead {
+  display: table-header-group;
+}
+.print-table tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.print-table th,
+.print-table td {
+  padding: calc(3px * var(--print-scale, 1)) calc(5px * var(--print-scale, 1));
+  text-align: left;
+  vertical-align: top;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border: none;
+}
+.print-table.with-grid th,
+.print-table.with-grid td {
+  border: 0.5pt solid #b8b8b8;
+}
+.print-table td.num,
+.print-table th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.print-table .print-col-hdr th,
+.print-table .print-row-hdr {
+  background: #f2f2f2;
+  color: #444444;
+  font-weight: 600;
+  text-align: center;
+  border: 0.5pt solid #b8b8b8;
+}
+.print-table .print-row-hdr {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.print-table .print-repeat-row th {
+  background: #f5f5f5;
+  font-weight: 600;
+  border-bottom: 1.2pt solid #777777;
+}
+
+#print-root {
+  display: none;
+}
+
+@media print {
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+    color-scheme: light !important;
+    user-select: auto;
+    -webkit-user-select: auto;
+  }
+  #app,
+  .print-screen,
+  .print-measure,
+  .modal-overlay,
+  .menu,
+  #drop,
+  #busy {
+    display: none !important;
+  }
+  #print-root {
+    display: block !important;
+    color: #111111;
+    font-family: "Segoe UI", "Yu Gothic UI", "Meiryo UI", sans-serif;
+  }
+}

@@ -21,6 +21,18 @@ export function isModalOpen(): boolean {
   return modalCount > 0;
 }
 
+/** Marks a custom full-screen overlay as modal so global shortcuts pause until the returned disposer runs. */
+export function enterModal(): () => void {
+  closeMenu();
+  modalCount++;
+  let done = false;
+  return () => {
+    if (done) return;
+    done = true;
+    modalCount--;
+  };
+}
+
 export function closeMenu(): void {
   const f = closeCurrentMenu;
   closeCurrentMenu = null;

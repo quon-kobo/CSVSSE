@@ -367,6 +367,11 @@ export class Grid {
     this.editor.focus({ preventScroll: true });
   }
 
+  /** Column width in logical px (at 100% zoom). */
+  colWidth(c: number): number {
+    return this.baseW[c] ?? DEFAULT_COL_W;
+  }
+
   layout() {
     this.dpr = window.devicePixelRatio || 1;
     this.updateSpacer();

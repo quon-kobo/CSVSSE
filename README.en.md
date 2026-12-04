@@ -18,6 +18,8 @@ Download `CSVSSE.exe` from [Releases](https://github.com/quon-kobo/CSVSSE/releas
 > If Windows shows "Windows protected your PC" (SmartScreen) the first time, click "More info" → "Run anyway". It appears because the exe is not code-signed.
 
 - Open a CSV file: drop it on the exe or the window, or press Ctrl+O. The ⌄ next to "Open" lists the 10 most recently used files
+- Save: Ctrl+S saves, and the ⌄ next to "Save" offers "Save as…". When overwriting fails (such as a read-only file), you can jump straight to "Save as" from the error message
+- Print: click "Print" on the toolbar or press Ctrl+P. Choose a printer, paper size, margins, scaling and header repetition with a live page preview, then print directly or save as PDF
 - Cells you changed are highlighted in yellow until you save, so you can review your edits before sending the file on
 - **Settings** (toolbar, top right, or Ctrl+,)
   - **Language**: Auto (Japanese on Japanese Windows, English otherwise) / 日本語 / English
@@ -31,6 +33,7 @@ Download `CSVSSE.exe` from [Releases](https://github.com/quon-kobo/CSVSSE/releas
 | Action | Keys |
 |---|---|
 | Open / Save / Save as | Ctrl+O / Ctrl+S / Ctrl+Shift+S |
+| Print | Ctrl+P |
 | New / New window | Ctrl+N / Ctrl+Shift+N |
 | Undo / Redo | Ctrl+Z / Ctrl+Y |
 | Copy / Cut / Paste | Ctrl+C / Ctrl+X / Ctrl+V |
@@ -67,6 +70,7 @@ npm run icon:file   # regenerate the CSV file icon (csv-file.ico) from src-tauri
 | File | Purpose |
 |---|---|
 | `src-tauri/src/lib.rs` | File I/O, encoding detection and conversion, settings, OS language |
+| `src-tauri/src/print.rs` | Printer enumeration, direct printing and PDF export via WebView2 |
 | `src-tauri/src/assoc.rs` | File association (per-user registry) |
 | `src-tauri/src/update.rs` | Update check, download, signature check, exe replacement |
 | `src/grid.ts` | Canvas-rendered grid (scrolling, selection, editing, clipboard) |
@@ -75,6 +79,7 @@ npm run icon:file   # regenerate the CSV file icon (csv-file.ico) from src-tauri
 | `src/fill.ts` | Fill handle series logic |
 | `src/i18n.ts` | UI text (English / Japanese) |
 | `src/about.ts` | Settings and About dialogs |
+| `src/print.ts` | Excel-style print screen and live preview |
 | `src/main.ts` | App shell (toolbar, find, status bar, file operations) |
 
 ## License

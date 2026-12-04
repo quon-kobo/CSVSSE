@@ -723,7 +723,7 @@ dependencies = [
 
 [[package]]
 name = "csvsse"
-version = "0.1.8"
+version = "0.1.9"
 dependencies = [
  "base64 0.21.7",
  "chardetng",
@@ -735,6 +735,8 @@ dependencies = [
  "tauri-plugin-clipboard-manager",
  "tauri-plugin-dialog",
  "tauri-plugin-opener",
+ "webview2-com",
+ "windows-core",
  "windows-sys 0.61.2",
  "winreg",
 ]
