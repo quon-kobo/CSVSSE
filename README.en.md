@@ -16,6 +16,8 @@ A simple, lightweight CSV editor for Windows (Tauri 2 + TypeScript).
 Download `CSVSSE.exe` from [Releases](https://github.com/quon-kobo/CSVSSE/releases/latest), put it in any folder, and run it.
 
 > If Windows shows "Windows protected your PC" (SmartScreen) the first time, click "More info" → "Run anyway". It appears because the exe is not code-signed.
+>
+> For the same reason, Windows 11's "Smart App Control" may block the app from running without an option to run anyway. Each release is submitted to Microsoft for verification, though this does not always clear the block (because turning off Smart App Control cannot be undone on some systems without resetting Windows, we do not recommend disabling it).
 
 - Open a CSV file: drop it on the exe or the window, or press Ctrl+O. The ⌄ next to "Open" lists the 10 most recently used files
 - Save: Ctrl+S saves, and the ⌄ next to "Save" offers "Save as…". When overwriting fails (such as a read-only file), you can jump straight to "Save as" from the error message
