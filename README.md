@@ -82,6 +82,10 @@ npm run icon:file   # src-tauri\file-icon.svg から CSV ファイル用アイ�
 | `src/print.ts` | Excel 風の印刷画面とライブプレビュー |
 | `src/main.ts` | 画面全体（ツールバー、検索、ステータスバー、ファイル操作） |
 
+## コード署名ポリシー
+
+Windows リリースバイナリのコード署名方針とプライバシー方針については [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) を参照してください。
+
 ## ライセンス
 
 [MIT License](LICENSE) © 2026 QUON KOBO

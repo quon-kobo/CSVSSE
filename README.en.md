@@ -82,6 +82,10 @@ npm run icon:file   # regenerate the CSV file icon (csv-file.ico) from src-tauri
 | `src/print.ts` | Excel-style print screen and live preview |
 | `src/main.ts` | App shell (toolbar, find, status bar, file operations) |
 
+## Code Signing Policy
+
+See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) for the code signing and privacy policy for Windows release binaries.
+
 ## License
 
 [MIT License](LICENSE) © 2026 QUON KOBO
