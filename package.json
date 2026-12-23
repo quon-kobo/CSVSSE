@@ -1,7 +1,7 @@
 {
   "name": "csvsse",
   "private": true,
-  "version": "0.1.9",
+  "version": "1.0.0",
   "author": "QUON KOBO",
   "license": "MIT",
   "type": "module",
@@ -12,6 +12,7 @@
     "tauri": "tauri",
     "app": "tauri dev",
     "build:exe": "tauri build --no-bundle",
+    "build:msix": "npm run build:exe && node scripts/pack-msix.mjs",
     "sign": "node scripts/sign-release.mjs",
     "icon": "tauri icon src-tauri/app-icon.svg",
     "icon:file": "tauri icon src-tauri/file-icon.svg -o .icon-tmp && node -e \"require('fs').copyFileSync('.icon-tmp/icon.ico','src-tauri/icons/csv-file.ico');require('fs').rmSync('.icon-tmp',{recursive:true})\""

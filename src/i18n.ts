@@ -33,6 +33,7 @@ const ja = {
   tbFreezeTip: "ウィンドウ枠の固定 (F12)：選択セルの上の行と左の列で固定します。",
   tbSettings: "設定",
   tbSettingsTip: "設定（言語・ファイルの関連付け・更新）",
+  tbSettingsTipStore: "設定（言語・ファイルの関連付け）",
   tbAbout: "情報",
   tbAboutTip: "このアプリについて (F1)",
   // formula bar / status bar
@@ -153,6 +154,10 @@ const ja = {
   register: "登録",
   unregister: "登録を解除",
   chooseDefault: "既定のアプリを選ぶ",
+  assocStoreOn: "既定のアプリです",
+  assocStoreOff: "既定のアプリではありません",
+  assocStoreNote: "Windows の設定で、.csv と .tsv を開くアプリに CSVSSE を選んでください。",
+  assocStoreOpen: "Windows の設定を開く",
   assocAppOnly: "ファイルの関連付けは、アプリ版（CSVSSE.exe）でのみ設定できます。",
   unregistered:
     "登録を解除しました。\n\nCSV ファイルを開くアプリは、Windows の「設定」→「アプリ」→「既定のアプリ」で選び直せます。",
@@ -283,6 +288,7 @@ const en: Dict = {
   tbFreezeTip: "Freeze panes (F12): freezes the rows above and the columns left of the selected cell.",
   tbSettings: "Settings",
   tbSettingsTip: "Settings (language, file association, updates)",
+  tbSettingsTipStore: "Settings (language, file association)",
   tbAbout: "About",
   tbAboutTip: "About CSVSSE (F1)",
   nameboxAria: "Cell address",
@@ -394,6 +400,10 @@ const en: Dict = {
   register: "Register",
   unregister: "Unregister",
   chooseDefault: "Choose default app",
+  assocStoreOn: "CSVSSE is the default app",
+  assocStoreOff: "CSVSSE is not the default app",
+  assocStoreNote: "In Windows Settings, choose CSVSSE as the app for .csv and .tsv files.",
+  assocStoreOpen: "Open Windows Settings",
   assocAppOnly: "File association can only be set up in the app (CSVSSE.exe).",
   unregistered:
     "CSVSSE has been unregistered.\n\nYou can choose the app for CSV files again in Windows Settings > Apps > Default apps.",

@@ -5,6 +5,15 @@ import { invoke } from "@tauri-apps/api/core";
 
 export const IN_TAURI = "__TAURI_INTERNALS__" in window;
 
+let storeApp = false;
+
+/** Microsoft Store 版か（更新はストアが行い、関連付けは Windows の設定で選ぶ）。detectStoreApp のあとで正しくなる */
+export const isStoreApp = () => storeApp;
+
+export async function detectStoreApp(): Promise<void> {
+  storeApp = await invoke<boolean>("is_store_app").catch(() => false);
+}
+
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 

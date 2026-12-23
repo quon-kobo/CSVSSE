@@ -6,7 +6,7 @@ import iconUrl from "../src-tauri/app-icon.svg";
 import fileIconUrl from "../src-tauri/file-icon.svg";
 import pkg from "../package.json";
 import { L, lang, resolveLang, type LangPref } from "./i18n";
-import { IN_TAURI } from "./ipc";
+import { IN_TAURI, isStoreApp } from "./ipc";
 import { alertMsg, ask } from "./ui";
 import { checkNow } from "./update";
 
@@ -62,7 +62,7 @@ export async function showAbout(): Promise<void> {
   const v = await ask(
     box,
     [
-      { label: t.checkLatest, value: "latest" },
+      ...(isStoreApp() ? [] : [{ label: t.checkLatest, value: "latest" }]),
       { label: t.close, value: "close", primary: true },
     ],
     "close",
@@ -86,8 +86,14 @@ export interface SettingsOptions {
 export async function showSettings(opts: SettingsOptions): Promise<void> {
   let pref = opts.pref;
   let updateCheck = opts.updateCheck;
+  const store = isStoreApp();
   let registered = IN_TAURI ? await invoke<boolean>("association_status").catch(() => false) : false;
   const box = el("div", "settings");
+
+  const assocState = (t: ReturnType<typeof L>) => {
+    if (store) return registered ? t.assocStoreOn : t.assocStoreOff;
+    return registered ? t.assocOn : t.assocOff;
+  };
 
   const render = () => {
     const t = L();
@@ -130,10 +136,10 @@ export async function showSettings(opts: SettingsOptions): Promise<void> {
     const txt = el("div", "");
     txt.append(
       el("div", "assoc-title", t.assocTitle),
-      el("div", registered ? "assoc-state on" : "assoc-state", registered ? t.assocOn : t.assocOff),
+      el("div", registered ? "assoc-state on" : "assoc-state", assocState(t)),
     );
     head.append(img, txt);
-    const note = el("p", "assoc-note", t.assocNote);
+    const note = el("p", "assoc-note", store ? t.assocStoreNote : t.assocNote);
     const actions = el("div", "set-actions");
     const button = (text: string, primary: boolean, fn: () => Promise<void>) => {
       const b = el("button", primary ? "btn primary small" : "btn small", text);
@@ -152,7 +158,9 @@ export async function showSettings(opts: SettingsOptions): Promise<void> {
       });
       return b;
     };
-    if (registered) {
+    if (store) {
+      actions.append(button(t.assocStoreOpen, !registered, () => invoke("choose_default_app")));
+    } else if (registered) {
       actions.append(
         button(t.unregister, false, async () => {
           await invoke("set_association", { enable: false });
@@ -169,6 +177,9 @@ export async function showSettings(opts: SettingsOptions): Promise<void> {
       );
     }
     assocSec.append(head, note, actions);
+
+    box.append(langSec, assocSec);
+    if (store) return; // the Store delivers updates
 
     // Updates
     const updSec = el("section", "set-section");
@@ -188,7 +199,7 @@ export async function showSettings(opts: SettingsOptions): Promise<void> {
     updActions.append(nowBtn);
     updSec.append(chkLabel, el("p", "assoc-note", t.updateNote), updActions);
 
-    box.append(langSec, assocSec, updSec);
+    box.append(updSec);
   };
 
   // The dialog frame (title, Close button) is built by ask(); keep it in the current language too.
@@ -200,6 +211,16 @@ export async function showSettings(opts: SettingsOptions): Promise<void> {
     if (close) close.textContent = L().close;
   };
 
+  // Coming back from Windows Settings: show whether CSVSSE is the default app now.
+  const onFocus = async () => {
+    const now = await invoke<boolean>("association_status").catch(() => registered);
+    if (now === registered) return;
+    registered = now;
+    render();
+  };
+  if (store) window.addEventListener("focus", onFocus);
+
   render();
   await ask(box, [{ label: L().close, value: "close", primary: true }], "close", L().settingsTitle);
+  window.removeEventListener("focus", onFocus);
 }

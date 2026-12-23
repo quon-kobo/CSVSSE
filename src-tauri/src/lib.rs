@@ -21,6 +21,8 @@ mod assoc;
 #[cfg(windows)]
 mod print;
 #[cfg(windows)]
+mod store;
+#[cfg(windows)]
 mod update;
 
 /// Settings live next to the exe so the app stays portable (see `locate_settings`).
@@ -61,6 +63,24 @@ fn set_language(lang: String) {
     JAPANESE.store(lang == "ja", Ordering::Relaxed);
 }
 
+/// True for the Microsoft Store edition (the exe runs from an installed MSIX package).
+#[tauri::command]
+fn is_store_app() -> bool {
+    #[cfg(windows)]
+    return store::is_packaged();
+    #[cfg(not(windows))]
+    false
+}
+
+/// Self-update is for the portable exe only; the Store updates its own edition.
+#[cfg(windows)]
+fn require_portable() -> Result<(), String> {
+    if store::is_packaged() {
+        return Err(tr("この版の更新は Microsoft Store が行います。", "This edition is updated by the Microsoft Store.").into());
+    }
+    Ok(())
+}
+
 // ---------------------------------------------------------------- settings
 
 /// True if files can be created in `dir` (false for e.g. Program Files or a read-only share).
@@ -99,7 +119,9 @@ fn settings_location() -> Option<&'static SettingsLocation> {
         .get_or_init(|| {
             let exe = std::env::current_exe().ok()?;
             let dir = exe.parent()?;
-            Some(locate_settings(dir, dir_writable(dir), std::env::var_os("APPDATA").map(PathBuf::from)))
+            // The Store edition never writes to its install folder.
+            let writable = !is_store_app() && dir_writable(dir);
+            Some(locate_settings(dir, writable, std::env::var_os("APPDATA").map(PathBuf::from)))
         })
         .as_ref()
 }
@@ -424,7 +446,7 @@ fn new_window(path: Option<String>) -> Result<(), String> {
 #[tauri::command]
 fn association_status() -> bool {
     #[cfg(windows)]
-    return assoc::status();
+    return if store::is_packaged() { store::is_default() } else { assoc::status() };
     #[cfg(not(windows))]
     false
 }
@@ -432,7 +454,14 @@ fn association_status() -> bool {
 #[tauri::command]
 fn set_association(enable: bool) -> Result<(), String> {
     #[cfg(windows)]
-    return if enable { assoc::register() } else { assoc::unregister() };
+    return if store::is_packaged() {
+        // The file types come from the package manifest; there is nothing to register.
+        Ok(())
+    } else if enable {
+        assoc::register()
+    } else {
+        assoc::unregister()
+    };
     #[cfg(not(windows))]
     {
         let _ = enable;
@@ -443,7 +472,7 @@ fn set_association(enable: bool) -> Result<(), String> {
 #[tauri::command]
 fn choose_default_app() -> Result<(), String> {
     #[cfg(windows)]
-    return assoc::choose_default();
+    return if store::is_packaged() { store::choose_default() } else { assoc::choose_default() };
     #[cfg(not(windows))]
     Err(tr("Windows 専用の機能です", "Windows only").into())
 }
@@ -459,7 +488,10 @@ async fn blocking<T: Send + 'static>(f: impl FnOnce() -> Result<T, String> + Sen
 #[tauri::command]
 async fn check_update() -> Result<Option<String>, String> {
     #[cfg(windows)]
-    return blocking(update::check).await;
+    {
+        require_portable()?;
+        blocking(update::check).await
+    }
     #[cfg(not(windows))]
     Ok(None)
 }
@@ -467,6 +499,8 @@ async fn check_update() -> Result<Option<String>, String> {
 /// Downloads and verifies the update; emits "update-progress" { done, total }.
 #[tauri::command]
 async fn download_update(window: WebviewWindow) -> Result<(), String> {
+    #[cfg(windows)]
+    require_portable()?;
     #[cfg(windows)]
     return blocking(move || {
         use tauri::Emitter;
@@ -492,6 +526,7 @@ async fn download_update(window: WebviewWindow) -> Result<(), String> {
 async fn install_update(app: tauri::AppHandle, window: WebviewWindow, file: Option<String>) -> Result<(), String> {
     #[cfg(windows)]
     {
+        require_portable()?;
         let hwnd = window.hwnd().map(|h| h.0 as isize).unwrap_or(0);
         let exe = blocking(move || update::install(hwnd as _)).await?;
         let mut cmd = std::process::Command::new(exe);
@@ -655,7 +690,7 @@ mod tests {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[cfg(windows)]
-    {
+    if !store::is_packaged() {
         // Started elevated only to swap the exe during an update: do that and leave.
         if let Some(code) = update::helper_main() {
             std::process::exit(code);
@@ -686,6 +721,7 @@ pub fn run() {
             choose_default_app,
             os_language,
             set_language,
+            is_store_app,
             byte_length,
             list_printers,
             print_direct,

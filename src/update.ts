@@ -5,7 +5,7 @@ import { listen } from "@tauri-apps/api/event";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import pkg from "../package.json";
 import { L, onLangChange } from "./i18n";
-import { IN_TAURI } from "./ipc";
+import { IN_TAURI, isStoreApp } from "./ipc";
 import { alertMsg, ask, hideBusy, showBusy } from "./ui";
 
 const REPO = "https://github.com/quon-kobo/CSVSSE";
@@ -47,7 +47,7 @@ export function setupUpdater(h: UpdateHooks): void {
 
 /** 起動時の確認。1 日 1 回まで、失敗しても何も出さない（オフラインの PC でも邪魔にならないように） */
 export async function autoCheck(settings: Record<string, unknown>): Promise<void> {
-  if (!IN_TAURI || settings.updateCheck === false) return;
+  if (!IN_TAURI || isStoreApp() || settings.updateCheck === false) return;
   const last = typeof settings.lastUpdateCheck === "number" ? settings.lastUpdateCheck : 0;
   const now = Date.now();
   if (now >= last && now - last < DAY) return;

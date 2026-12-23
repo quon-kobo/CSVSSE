@@ -61,6 +61,7 @@ Windows 用のシンプルで軽量な CSV エディター（Tauri 2 + TypeScrip
 npm install
 npm run app         # 開発モードで起動
 npm run build:exe   # ポータブル exe を作る → src-tauri\target\release\CSVSSE.exe
+npm run build:msix  # exe と MSIX パッケージを作る（Windows SDK が必要）→ src-tauri\target\msix
 npm run icon        # src-tauri\app-icon.svg からアプリのアイコンを再生成
 npm run icon:file   # src-tauri\file-icon.svg から CSV ファイル用アイコン（csv-file.ico）を再生成
 ```
@@ -74,7 +75,9 @@ npm run icon:file   # src-tauri\file-icon.svg から CSV ファイル用アイ�
 | `src-tauri/src/lib.rs` | ファイル読み書き、文字コード判定・変換、設定の保存、OS の言語の取得 |
 | `src-tauri/src/print.rs` | プリンター一覧の取得、WebView2 による直接印刷・PDF 出力 |
 | `src-tauri/src/assoc.rs` | ファイルの関連付け（HKCU） |
+| `src-tauri/src/store.rs` | MSIX 版かどうかの判定、MSIX 版の既定のアプリの設定 |
 | `src-tauri/src/update.rs` | 更新の確認・ダウンロード・署名の確認・exe の入れ替え |
+| `src-tauri/msix/` | MSIX パッケージのマニフェストと文言 |
 | `src/grid.ts` | Canvas 描画のグリッド（スクロール、選択、編集、クリップボード） |
 | `src/doc.ts` | データと元に戻す / やり直しの履歴 |
 | `src/csv.ts` | CSV の解析と書き出し、区切り文字・改行の判定 |

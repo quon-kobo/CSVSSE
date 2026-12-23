@@ -6,7 +6,7 @@ import { readText, writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { Doc } from "./doc";
 import { Grid, colName, isNumeric, parseRef } from "./grid";
 import { detectDelimiter, detectNewline, parseCsv, serializeCsv } from "./csv";
-import { IN_TAURI, byteLength, fastByteLength, readFile, writeFile } from "./ipc";
+import { IN_TAURI, byteLength, detectStoreApp, fastByteLength, isStoreApp, readFile, writeFile } from "./ipc";
 import { showAbout, showSettings } from "./about";
 import { L, onLangChange, resolveLang, setLang, type LangPref } from "./i18n";
 import { alertMsg, ask, hideBusy, isModalOpen, showBusy, showMenu, yieldToPaint, type MenuItem } from "./ui";
@@ -932,6 +932,8 @@ async function initTauri() {
 
 async function setupTauri() {
   const win = getCurrentWindow();
+  await detectStoreApp();
+  if (isStoreApp()) document.querySelector<HTMLElement>('[data-cmd="settings"]')!.dataset.i18nTitle = "tbSettingsTipStore";
   try {
     osLang = await invoke<string>("os_language");
   } catch {

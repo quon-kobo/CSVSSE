@@ -61,6 +61,7 @@ Requirements: Rust, Node.js, Visual Studio Build Tools (C++)
 npm install
 npm run app         # run in development mode
 npm run build:exe   # build the portable exe -> src-tauri\target\release\CSVSSE.exe
+npm run build:msix  # build the exe and an MSIX package (needs the Windows SDK) -> src-tauri\target\msix
 npm run icon        # regenerate the app icon from src-tauri\app-icon.svg
 npm run icon:file   # regenerate the CSV file icon (csv-file.ico) from src-tauri\file-icon.svg
 ```
@@ -74,7 +75,9 @@ npm run icon:file   # regenerate the CSV file icon (csv-file.ico) from src-tauri
 | `src-tauri/src/lib.rs` | File I/O, encoding detection and conversion, settings, OS language |
 | `src-tauri/src/print.rs` | Printer enumeration, direct printing and PDF export via WebView2 |
 | `src-tauri/src/assoc.rs` | File association (per-user registry) |
+| `src-tauri/src/store.rs` | Detects the MSIX edition; default-app settings for it |
 | `src-tauri/src/update.rs` | Update check, download, signature check, exe replacement |
+| `src-tauri/msix/` | MSIX package manifest and strings |
 | `src/grid.ts` | Canvas-rendered grid (scrolling, selection, editing, clipboard) |
 | `src/doc.ts` | Data model and undo / redo history |
 | `src/csv.ts` | CSV parsing and writing, delimiter and line-ending detection |
