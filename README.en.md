@@ -4,7 +4,7 @@
 
 A simple, lightweight CSV editor for Windows (Tauri 2 + TypeScript).
 
-- Portable: a single exe, no installation
+- Available from the Microsoft Store, or as a portable single exe with no installation
 - Excel-like editing: cell and range selection, Ctrl+Arrow, F2 to edit, copy & paste with Excel, fill handle
 - Detects the encoding (UTF-8 / UTF-8 with BOM / Shift_JIS / UTF-16) and keeps the original encoding and line endings when saving
 - Never rewrites your values (no Excel-style conversions such as `0012` becoming `12` or dates changing format)
@@ -13,21 +13,26 @@ A simple, lightweight CSV editor for Windows (Tauri 2 + TypeScript).
 
 ## Getting started
 
-Download `CSVSSE.exe` from [Releases](https://github.com/quon-kobo/CSVSSE/releases/latest), put it in any folder, and run it.
+Get CSVSSE in either of these ways. Both are free and have the same editing features.
 
-> If Windows shows "Windows protected your PC" (SmartScreen) the first time, click "More info" → "Run anyway". It appears because the exe is not code-signed.
+- **Microsoft Store edition**: install it from the [Microsoft Store](https://apps.microsoft.com/detail/9MSXGVJKPTJF). The Microsoft Store keeps it up to date
+- **Exe edition**: download `CSVSSE.exe` from [Releases](https://github.com/quon-kobo/CSVSSE/releases/latest), put it in any folder, and run it. No installation needed
+
+> With the exe edition, if Windows shows "Windows protected your PC" (SmartScreen) the first time, click "More info" → "Run anyway". It appears because the exe is not code-signed.
 >
 > For the same reason, Windows 11's "Smart App Control" may block the app from running without an option to run anyway. Each release is submitted to Microsoft for verification, though this does not always clear the block (because turning off Smart App Control cannot be undone on some systems without resetting Windows, we do not recommend disabling it).
+>
+> The Microsoft Store edition is signed by Microsoft, so neither of these applies to it.
 
-- Open a CSV file: drop it on the exe or the window, or press Ctrl+O. The ⌄ next to "Open" lists the 10 most recently used files
+- Open a CSV file: drop it on the window or press Ctrl+O. You can also drop it on the exe. The ⌄ next to "Open" lists the 10 most recently used files
 - Save: Ctrl+S saves, and the ⌄ next to "Save" offers "Save as…". When overwriting fails (such as a read-only file), you can jump straight to "Save as" from the error message
 - Print: click "Print" on the toolbar or press Ctrl+P. Choose a printer, paper size, margins, scaling and header repetition with a live page preview, then print directly or save as PDF
 - Cells you changed are highlighted in yellow until you save, so you can review your edits before sending the file on
 - **Settings** (toolbar, top right, or Ctrl+,)
   - **Language**: Auto (Japanese on Japanese Windows, English otherwise) / 日本語 / English
-  - **File association**: click "Register", then choose CSVSSE and click "Always" in the window that opens. CSV / TSV files then open in CSVSSE on double-click and get their own icon. This is a per-user setting, needs no admin rights, and "Unregister" undoes it.
-  - **Updates**: once a day at startup, CSVSSE asks GitHub whether a new version exists. If so, "Update available" appears in the toolbar; clicking it downloads the new exe, checks its signature, replaces the exe and restarts. If the exe lives in a folder you cannot write to (such as Program Files), Windows asks for admin rights for the replacement only. Nothing is shown without an internet connection. You can turn the check off here or run it with "Check now". Only the version query is sent, never your files.
-- Settings (language, window size, frozen panes, zoom, recent files, update check) are stored in `csvsse.settings.json` next to the exe. If the exe is in a folder you cannot write to (such as Program Files), they go to `%APPDATA%\CSVSSE\csvsse.settings.json` instead
+  - **File association**: click "Register", then choose CSVSSE and click "Always" in the window that opens. CSV / TSV files then open in CSVSSE on double-click and get their own icon. This is a per-user setting, needs no admin rights, and "Unregister" undoes it. In the Microsoft Store edition, click "Open Windows Settings" and choose CSVSSE as the app for .csv and .tsv files.
+  - **Updates** (exe edition only): once a day at startup, CSVSSE asks GitHub whether a new version exists. If so, "Update available" appears in the toolbar; clicking it downloads the new exe, checks its signature, replaces the exe and restarts. If the exe lives in a folder you cannot write to (such as Program Files), Windows asks for admin rights for the replacement only. Nothing is shown without an internet connection. You can turn the check off here or run it with "Check now". Only the version query is sent, never your files.
+- Settings (language, window size, frozen panes, zoom, recent files, update check) are stored in `csvsse.settings.json` next to the exe. If the exe is in a folder you cannot write to (such as Program Files), they go to `%APPDATA%\CSVSSE\csvsse.settings.json` instead. The Microsoft Store edition keeps them in storage that Windows manages for the app
 - Requires the Microsoft Edge WebView2 Runtime, which is included with Windows 10 / 11
 
 ### Keyboard shortcuts
